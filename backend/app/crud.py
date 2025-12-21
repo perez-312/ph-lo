@@ -8,6 +8,18 @@ def create_board(db: Session, board: schemas.BoardCreate) -> models.Board:
     db.add(db_board)
     db.commit()
     db.refresh(db_board)
+
+    defaults = [
+        ("Todo", 0),
+        ("In Progress", 1),
+        ("Done", 2),
+    ]
+
+    for name, pos in defaults:
+        db.add(models.KanbanColumn(board_id=db_board.id, name=name, position=pos))
+
+    db.commit()
+    db.refresh(db_board)
     return db_board
 
 
