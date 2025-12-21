@@ -26,6 +26,7 @@ def create_board(db: Session, board: schemas.BoardCreate) -> models.Board:
 def list_boards(db: Session) -> list[models.Board]:
     return db.query(models.Board).order_by(models.Board.id.desc()).all()
 
+
 def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
     # Find the next position in the column (append to bottom)
     max_pos = (
@@ -56,3 +57,56 @@ def list_tasks_for_board(db: Session, board_id: int) -> list[models.Task]:
         .order_by(models.Task.column_id.asc(), models.Task.position.asc())
         .all()
     )
+
+def list_tasks_for_column(db: Session, column_id: int) -> list[models.Task]:
+    return (
+        db.query(models.Task)
+        .filter(models.Task.column_id == column_id)
+        .order_by(models.Task.position.asc())
+        .all()
+    )
+
+
+def move_task(db: Session, task_id: int, to_column_id: int) -> tuple[models.Task | None, str | None]:
+    # 1) Find the task
+    db_task = db.query(models.Task).filter(models.Task.id == task_id).first()
+    if db_task is None:
+        return None, "task_not_found"
+
+    # 2) Destination column must exist
+    dest_col = (
+        db.query(models.KanbanColumn)
+        .filter(models.KanbanColumn.id == to_column_id)
+        .first()
+    )
+    if dest_col is None:
+        return None, "dest_column_not_found"
+
+    # 3) Task's current column must exist, and both columns must belong to same board
+    src_col = (
+        db.query(models.KanbanColumn)
+        .filter(models.KanbanColumn.id == db_task.column_id)  # type: ignore[attr-defined]
+        .first()
+    )
+    if src_col is None:
+        return None, "src_column_not_found"
+
+    if src_col.board_id != dest_col.board_id:  # type: ignore[attr-defined]
+        # Prevent moving a task across different boards
+        return None, "board_mismatch"
+
+    # 4) Place task at end of destination column
+    max_pos = (
+        db.query(models.Task.position)
+        .filter(models.Task.column_id == to_column_id)
+        .order_by(models.Task.position.desc())
+        .first()
+    )
+    next_pos = (max_pos[0] + 1) if max_pos else 0
+
+    db_task.column_id = to_column_id  # type: ignore[attr-defined]
+    db_task.position = next_pos  # type: ignore[attr-defined]
+
+    db.commit()
+    db.refresh(db_task)
+    return db_task, None

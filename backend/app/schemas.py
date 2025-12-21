@@ -37,3 +37,6 @@ class TaskOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+class TaskMove(BaseModel):
+    to_column_id: int
