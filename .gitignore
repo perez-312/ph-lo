@@ -1,0 +1,11 @@
+cat <<EOF > .gitignore
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+
+# SQLite
+*.db
+EOF
