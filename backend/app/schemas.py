@@ -23,3 +23,17 @@ class KanbanColumnOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+class TaskCreate(BaseModel):
+    column_id: int
+    title: str
+
+
+class TaskOut(BaseModel):
+    id: int
+    column_id: int
+    title: str
+    position: int
+
+    class Config:
+        from_attributes = True

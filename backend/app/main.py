@@ -2,7 +2,7 @@ from fastapi import FastAPI
 
 from .db import Base, engine
 from . import models
-from .routers import boards, columns 
+from .routers import boards, columns, tasks
 
 app = FastAPI(title="phLO API", version="0.1.0")
 
@@ -14,3 +14,4 @@ def health():
 
 app.include_router(boards.router)
 app.include_router(columns.router)
+app.include_router(tasks.router)
