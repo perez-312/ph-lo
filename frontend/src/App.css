@@ -119,3 +119,35 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
 .taskBtns { display: flex; gap: 8px; margin-top: 10px; }
+
+.taskTitle {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.taskTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.taskActions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.taskSubrow {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.commentBtn {
+  padding: 8px 10px;
+  font-size: 13px;
+}

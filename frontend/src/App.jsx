@@ -13,6 +13,9 @@ export default function App() {
   const [newTaskTitle, setNewTaskTitle] = useState("");
 
   const [error, setError] = useState("");
+  const [openCommentsId, setOpenCommentsId] = useState(null);
+  const [commentsDraft, setCommentsDraft] = useState({});
+  const toggleComments = (taskId) => setOpenCommentsId((cur) => (cur === taskId ? null : taskId));
 
   const selectedBoard = useMemo(
     () => boards.find((b) => b.id === Number(boardId)) || null,
@@ -205,22 +208,79 @@ export default function App() {
                       draggable
                       onDragStart={(e) => onTaskDragStart(e, t.id, col.id)}
                     >
-                      <div style={{ fontWeight: 600 }}>{t.title}</div>
-                      <div className="taskMeta">Task #{t.id} • pos {t.position}</div>
-                      <div className="taskBtns">
-                        <button
-                          onClick={() => onMoveTask(t.id, col.id, "left")}
-                          disabled={columns.findIndex((c) => c.id === col.id) === 0}
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          justifyContent: "space-between",
+                          gap: 12,
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontWeight: 800,
+                            textDecoration: "underline",
+                            textUnderlineOffset: 4,
+                          }}
                         >
-                          ←
-                        </button>
-                        <button
-                          onClick={() => onMoveTask(t.id, col.id, "right")}
-                          disabled={columns.findIndex((c) => c.id === col.id) === columns.length - 1}
-                        >
-                          →
-                        </button>
+                          {t.title}
+                        </div>
+
+                        <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+                          <button
+                            onClick={() => onMoveTask(t.id, col.id, "left")}
+                            disabled={columns.findIndex((c) => c.id === col.id) === 0}
+                            aria-label="Move task left"
+                          >
+                            ←
+                          </button>
+                          <button
+                            onClick={() => onMoveTask(t.id, col.id, "right")}
+                            disabled={
+                              columns.findIndex((c) => c.id === col.id) ===
+                              columns.length - 1
+                            }
+                            aria-label="Move task right"
+                          >
+                            →
+                          </button>
+                        </div>
                       </div>
+
+                      <div
+                        style={{
+                          marginTop: 8,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: 10,
+                        }}
+                      >
+                        <button
+                          onClick={() => toggleComments(t.id)}
+                          style={{ padding: "8px 10px", fontSize: 13 }}
+                        >
+                          Comments
+                        </button>
+                        <div className="taskMeta">Task #{t.id} • pos {t.position}</div>
+                      </div>
+
+                      {openCommentsId === t.id && (
+                        <div style={{ marginTop: 10 }}>
+                          <textarea
+                            value={commentsDraft[t.id] ?? ""}
+                            onChange={(e) =>
+                              setCommentsDraft((prev) => ({
+                                ...prev,
+                                [t.id]: e.target.value,
+                              }))
+                            }
+                            placeholder="Write notes for this task..."
+                            rows={3}
+                            style={{ width: "100%", resize: "vertical" }}
+                          />
+                        </div>
+                      )}
                     </div>
                   ))}
 
