@@ -139,7 +139,7 @@ export default function App() {
         <header className="header">
           <div>
             <h1>phLO</h1>
-            <div className="muted">Kanban MVP (frontend → FastAPI)</div>
+            <div className="muted">phLO your work, one task at a time</div>
           </div>
 
           <label style={{ display: "flex", gap: 8, alignItems: "center" }}>

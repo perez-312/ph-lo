@@ -151,3 +151,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   padding: 8px 10px;
   font-size: 13px;
 }
+
+.header .muted {
+  font-style: italic;
+  opacity: 0.85;
+}
