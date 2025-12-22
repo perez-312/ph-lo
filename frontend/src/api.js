@@ -1,18 +1,33 @@
 const API_BASE = "http://127.0.0.1:8000";
 
 async function request(path, options = {}) {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-    ...options,
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+      ...options,
+    });
+  } catch (err) {
+    throw new Error(
+      `Network error calling ${API_BASE}${path}: ${err?.message || String(err)}`
+    );
+  }
 
   if (!res.ok) {
     let msg = `HTTP ${res.status}`;
     try {
       const data = await res.json();
-      if (data?.detail) msg = data.detail;
-    } catch {}
-    throw new Error(msg);
+      if (data?.detail) {
+        msg = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
+      }
+    } catch {
+      // if it's not JSON, try best-effort text
+      try {
+        const text = await res.text();
+        if (text) msg = `${msg} - ${text}`;
+      } catch {}
+    }
+    throw new Error(`${msg} (${path})`);
   }
 
   // 204 or empty body safety

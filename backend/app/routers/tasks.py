@@ -18,10 +18,23 @@ def list_tasks(board_id: int, db: Session = Depends(get_db)):
 
 @router.patch("/tasks/{task_id}/move", response_model=schemas.TaskOut)
 def move_task(task_id: int, body: schemas.TaskMove, db: Session = Depends(get_db)):
-    updated = crud.move_task(db, task_id=task_id, to_column_id=body.to_column_id)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Task not found")
-    return updated
+    moved = crud.move_task(db, task_id=task_id, to_column_id=body.to_column_id)
+
+    # Support both return styles:
+    # - Task | None
+    # - (Task | None, error_code | None)
+    if isinstance(moved, tuple):
+        db_task, err = moved
+    else:
+        db_task, err = moved, None
+
+    if err:
+        raise HTTPException(status_code=400, detail=err)
+
+    if not db_task:
+        raise HTTPException(status_code=404, detail="task_not_found")
+
+    return db_task
 
 @router.get("/columns/{column_id}/tasks/", response_model=list[schemas.TaskOut])
 def list_tasks_for_column(column_id: int, db: Session = Depends(get_db)):

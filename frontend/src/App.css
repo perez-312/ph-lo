@@ -1,42 +1,121 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+:root { color-scheme: dark; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color: #eaf2ff;
+  background:
+    radial-gradient(1200px 800px at 15% 20%, #1d4ed8 0%, rgba(29,78,216,0) 55%),
+    radial-gradient(1200px 800px at 80% 25%, #0ea5e9 0%, rgba(14,165,233,0) 60%),
+    radial-gradient(1200px 800px at 50% 100%, #0b1b3a 0%, #050b18 55%);
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.container {
+  width: 100%;
+  padding: 18px;
+  display: flex;
+  justify-content: center;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+.shell {
+  background: rgba(10, 18, 40, 0.55);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 18px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  padding: 16px;
+  width: min(1200px, 100%);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+h1 { margin: 0; font-size: 28px; }
+.muted { opacity: 0.75; margin-top: 6px; }
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
 }
 
 .card {
-  padding: 2em;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 14px;
+  padding: 12px;
+  background: rgba(7, 14, 30, 0.55);
 }
 
-.read-the-docs {
-  color: #888;
+input, select, button {
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.06);
+  color: #eaf2ff;
+  padding: 10px;
 }
+
+button { cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.error {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 60, 60, 0.12);
+  border: 1px solid rgba(255, 60, 60, 0.25);
+}
+
+.boardWrap {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center; /* centers the kanban block */
+}
+
+.columns {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 2px;
+  max-width: 100%;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.column {
+  min-width: 320px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(6, 12, 28, 0.55);
+  padding: 12px;
+}
+
+.columnHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.task {
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.06);
+  padding: 10px;
+}
+
+.taskMeta {
+  font-size: 12px;
+  opacity: 0.75;
+  margin-top: 6px;
+}
+
+.taskBtns { display: flex; gap: 8px; margin-top: 10px; }
