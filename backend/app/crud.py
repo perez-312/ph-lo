@@ -110,3 +110,29 @@ def move_task(db: Session, task_id: int, to_column_id: int) -> tuple[models.Task
     db.commit()
     db.refresh(db_task)
     return db_task, None
+
+def delete_task(db: Session, task_id: int) -> bool:
+    task = db.query(models.Task).filter(models.Task.id == task_id).first()
+    if not task:
+        return False
+
+    db.delete(task)
+    db.commit()
+    return True
+
+def delete_board(db: Session, board_id: int) -> bool:
+    board = db.query(models.Board).filter(models.Board.id == board_id).first()
+    if not board:
+        return False
+
+    # safest approach: delete tasks + columns first (no reliance on cascade config)
+    cols = db.query(models.KanbanColumn).filter(models.KanbanColumn.board_id == board_id).all()
+    col_ids = [c.id for c in cols]
+
+    if col_ids:
+        db.query(models.Task).filter(models.Task.column_id.in_(col_ids)).delete(synchronize_session=False)
+
+    db.query(models.KanbanColumn).filter(models.KanbanColumn.board_id == board_id).delete(synchronize_session=False)
+    db.delete(board)
+    db.commit()
+    return True

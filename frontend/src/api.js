@@ -44,4 +44,9 @@ export const api = {
     request("/tasks/", { method: "POST", body: JSON.stringify({ column_id, title }) }),
   moveTask: ({ taskId, to_column_id }) =>
     request(`/tasks/${taskId}/move`, { method: "PATCH", body: JSON.stringify({ to_column_id }) }),
+  deleteTask: (taskId) =>
+  request(`/tasks/${taskId}`, { method: "DELETE" }),
+  deleteBoard: (boardId) =>
+  request(`/boards/${boardId}`, { method: "DELETE" }),
 };
+

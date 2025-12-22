@@ -172,3 +172,34 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   font-style: italic;
   opacity: 0.85;
 }
+
+.trashZone {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px dashed rgba(255,255,255,0.25);
+  background: rgba(255, 60, 60, 0.10);
+  color: rgba(255,255,255,0.92);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.trashZone:hover {
+  border-color: rgba(255,255,255,0.38);
+  background: rgba(255, 60, 60, 0.14);
+}
+
+.boardDragHandle {
+  cursor: grab;
+  user-select: none;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.06);
+}
+
+.boardDragHandle:active {
+  cursor: grabbing;
+}

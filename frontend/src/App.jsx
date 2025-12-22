@@ -22,6 +22,62 @@ export default function App() {
     [boards, boardId]
   );
 
+  const onTrashDragOver = (e) => {
+  e.preventDefault();
+};
+
+const onTrashDrop = async (e) => {
+  e.preventDefault();
+
+  const boardRaw = e.dataTransfer.getData("boardId");
+  const taskRaw = e.dataTransfer.getData("taskId");
+
+  try {
+    // 1) If a boardId was dragged, delete the board
+    if (boardRaw) {
+      const bId = Number(boardRaw);
+      if (!bId) return;
+
+      const ok = window.confirm(
+        "Delete this board and all its columns/tasks? This cannot be undone."
+      );
+      if (!ok) return;
+
+      await api.deleteBoard(bId);
+
+      // Refresh boards list
+      const data = await api.listBoards();
+      setBoards(data);
+
+      // Select next available board (or clear state)
+      if (data.length > 0) {
+        const nextId = String(data[0].id);
+        setBoardId(nextId);
+        await loadBoard(Number(nextId));
+      } else {
+        setBoardId(null);
+        setColumns([]);
+        setTasksByColumn({});
+      }
+
+      return; // IMPORTANT: do not also try to delete a task
+    }
+
+    // 2) Otherwise, delete a task
+    const taskId = Number(taskRaw);
+    if (!taskId) return;
+
+    await api.deleteTask(taskId);
+
+    // refresh UI for the currently selected board
+    if (boardId) {
+      await loadBoard(Number(boardId));
+    }
+  } catch (err) {
+    setError(err.message || String(err));
+  }
+};
+
   async function refreshBoards(selectLatest = false) {
     const data = await api.listBoards();
     setBoards(data);
@@ -112,7 +168,15 @@ export default function App() {
   function onTaskDragStart(e, taskId, fromColumnId) {
     e.dataTransfer.setData("text/plain", JSON.stringify({ taskId, fromColumnId }));
     e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("taskId", String(taskId));
+    e.dataTransfer.effectAllowed = "move";
   }
+
+  const onBoardDragStart = (e) => {
+  if (!boardId) return;
+  e.dataTransfer.setData("boardId", String(boardId));
+  e.dataTransfer.effectAllowed = "move";
+};
 
   function onColumnDragOver(e) {
     e.preventDefault();
@@ -142,17 +206,38 @@ export default function App() {
             <div className="muted">phLO your work, one task at a time...</div>
           </div>
 
-          <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <span className="muted">Board</span>
-            <select value={boardId || ""} onChange={(e) => setBoardId(e.target.value)}>
-              {boards.length === 0 && <option value="">No boards yet</option>}
-              {boards.map((b) => (
-                <option key={b.id} value={String(b.id)}>
-                  {b.name} (#{b.id})
-                </option>
-              ))}
-            </select>
-          </label>
+          <div
+            title="Drag the handle to trash to delete this board"
+            style={{ display: "flex", alignItems: "center", gap: 10 }}
+          >
+            <span
+              draggable
+              onDragStart={onBoardDragStart}
+              aria-label="Drag board to delete"
+              style={{
+                cursor: "grab",
+                userSelect: "none",
+                padding: "6px 10px",
+                borderRadius: 10,
+                border: "1px solid rgba(255,255,255,0.14)",
+                background: "rgba(255,255,255,0.06)",
+              }}
+            >
+              ⠿
+            </span>
+
+            <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <span className="muted">Board</span>
+              <select value={boardId || ""} onChange={(e) => setBoardId(e.target.value)}>
+                {boards.length === 0 && <option value="">No boards yet</option>}
+                {boards.map((b) => (
+                  <option key={b.id} value={String(b.id)}>
+                    {b.name} (#{b.id})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </header>
 
         <div className="row2">
@@ -185,6 +270,14 @@ export default function App() {
         </div>
 
         {error && <div className="error"><strong>Error:</strong> {error}</div>}
+
+        <div
+          className="trashZone"
+          onDragOver={onTrashDragOver}
+          onDrop={onTrashDrop}
+        >
+          🗑️ Drag here to delete
+        </div>
 
         <main style={{ marginTop: 16 }}>
           <div className="boardWrap">

@@ -39,3 +39,9 @@ def move_task(task_id: int, body: schemas.TaskMove, db: Session = Depends(get_db
 @router.get("/columns/{column_id}/tasks/", response_model=list[schemas.TaskOut])
 def list_tasks_for_column(column_id: int, db: Session = Depends(get_db)):
     return crud.list_tasks_for_column(db, column_id)
+
+@router.delete("/tasks/{task_id}", status_code=204)
+def delete_task(task_id: int, db: Session = Depends(get_db)):
+    deleted = crud.delete_task(db, task_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="task_not_found")
