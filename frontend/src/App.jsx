@@ -200,7 +200,6 @@ export default function App() {
                     <div className="columnTitle">
                       {col.name === "Todo" ? "To Do" : col.name}
                     </div>
-                    <div className="muted">#{col.id}</div>
                   </div>
 
                   {(tasksByColumn[col.id] || []).map((t) => (
@@ -264,7 +263,6 @@ export default function App() {
                         >
                           Comments
                         </button>
-                        <div className="taskMeta">Task #{t.id} • pos {t.position}</div>
                       </div>
 
                       {openCommentsId === t.id && (
