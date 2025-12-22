@@ -139,7 +139,7 @@ export default function App() {
         <header className="header">
           <div>
             <h1>phLO</h1>
-            <div className="muted">phLO your work, one task at a time</div>
+            <div className="muted">phLO your work, one task at a time...</div>
           </div>
 
           <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -197,7 +197,9 @@ export default function App() {
                   onDrop={(e) => onColumnDrop(e, col.id)}
                 >
                   <div className="columnHeader">
-                    <div style={{ fontWeight: 700 }}>{col.name}</div>
+                    <div className="columnTitle">
+                      {col.name === "Todo" ? "To Do" : col.name}
+                    </div>
                     <div className="muted">#{col.id}</div>
                   </div>
 
